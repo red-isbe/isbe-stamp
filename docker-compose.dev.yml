@@ -1,0 +1,27 @@
+# Development only, on top of docker-compose.yml (docs/development.md):
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+# Runs Stamp on a network that is not ISBE PRE or PRO (a local node, the development
+# network): there the registry, the QR's verification portal and the DID network come
+# from these variables instead of the release.
+services:
+  stamp:
+    environment:
+      EVIDENCE_CONTRACT_ADDRESS: ${EVIDENCE_CONTRACT_ADDRESS:-}
+      VERIFICATION_BASE_URL: ${VERIFICATION_BASE_URL:-}
+      DID_NETWORK: ${DID_NETWORK:-}
+    # Lets an RPC URL like http://host.docker.internal:8545 (a node on this machine) work on Linux too.
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+
+  # Key binding proof (pending registry change, not yet deployed on the ISBE networks): signs Stamp
+  # key's consent to its Service DID, offline. Not used by the setup assistant.
+  #   docker compose -f docker-compose.yml -f docker-compose.dev.yml run --rm -T sign-key-proof < proof-context.json > key-proof.json
+  sign-key-proof:
+    profiles: [setup]
+    build: .
+    image: isbe-stamp:local
+    pull_policy: build
+    network_mode: none
+    entrypoint: ['node', 'dist/sign-key-proof.js', '/secrets']
+    volumes:
+      - ${SECRETS_DIR:-./local-secrets}:/secrets:ro

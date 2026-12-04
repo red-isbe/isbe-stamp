@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>ISBE Stamp · Puesta en marcha</title>
+        <meta name="theme-color" content="#F9F3E7" />
+        <link rel="icon" type="image/svg+xml" href="/ui/brand/isotipo-rgb-pos.svg" />
+        <link rel="preload" href="/ui/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="stylesheet" href="/ui/styles.css" />
+        <script type="module" src="/ui/setup.js"></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#content">Saltar al contenido</a>
+        <div id="login-screen" class="login-screen" hidden></div>
+
+        <div id="app" class="app" hidden>
+            <aside id="sidebar" class="sidebar" aria-label="Navegación principal"></aside>
+            <div class="sidebar-backdrop" aria-hidden="true"></div>
+            <div class="main">
+                <header id="topbar" class="topbar"></header>
+                <main id="content" class="content content-wide" tabindex="-1">
+                    <header class="page-header page-header-row">
+                        <div>
+                            <h1>Puesta en marcha</h1>
+                            <p class="page-lead">
+                                Cinco pasos para conectar el servicio a ISBE. El progreso se guarda: puedes cerrar la página y continuar
+                                después.
+                            </p>
+                        </div>
+                        <button id="recheck" class="button button-ghost" type="button">Comprobar de nuevo</button>
+                    </header>
+                    <p id="global-error" class="form-error" role="alert" hidden></p>
+
+                    <div class="wizard">
+                        <nav class="wizard-steps" aria-label="Pasos">
+                            <ol id="steps"></ol>
+                        </nav>
+                        <div class="wizard-body">
+                            <section id="paso-1" class="wizard-step card" aria-labelledby="access-title" hidden>
+                                <p class="step-kicker">Paso 1 de 5</p>
+                                <h2 id="access-title">Conexión ISBE</h2>
+                                <p class="muted">
+                                    La URL de acceso a la red que creaste en el portal de ISBE. Stamp detecta si es ISBE PRE o ISBE PRO y comprueba
+                                    la conectividad, la red y el registro de evidencias por separado.
+                                </p>
+                                <div id="access-summary"></div>
+                                <form id="access-form" class="stacked-form">
+                                    <label for="rpc-url">URL de acceso RPC</label>
+                                    <input id="rpc-url" name="rpcUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://…" />
+                                    <p id="rpc-current" class="muted small" hidden></p>
+                                    <p id="access-locked" class="muted small" hidden>La URL fijada en el archivo <code>.env</code> no se puede cambiar desde aquí.</p>
+                                    <div class="actions">
+                                        <button class="button" type="submit">Comprobar y guardar</button>
+                                        <button id="cancel-access" class="button button-ghost" type="button" hidden>Cancelar</button>
+                                    </div>
+                                </form>
+                                <p id="access-error" class="form-error" role="alert" hidden></p>
+                                <div class="step-footer" data-next="paso-2"></div>
+                            </section>
+
+                            <section id="paso-2" class="wizard-step card" aria-labelledby="key-title" hidden>
+                                <p class="step-kicker">Paso 2 de 5</p>
+                                <h2 id="key-title">Credenciales del servicio</h2>
+                                <p class="muted">
+                                    El servicio creó su propia clave al arrancar por primera vez. Se guarda cifrada en <code>local-secrets</code> y
+                                    nunca se reemplaza. Para reutilizar una clave existente, coloca su keystore y su contraseña en
+                                    <code>local-secrets</code> antes del primer arranque. Incluye esa carpeta en tus copias de seguridad.
+                                </p>
+                                <div id="key-details"></div>
+                                <div class="step-footer" data-next="paso-3"></div>
+                            </section>
+
+                            <section id="paso-3" class="wizard-step card" aria-labelledby="authorization-title" hidden>
+                                <p class="step-kicker">Paso 3 de 5</p>
+                                <h2 id="authorization-title">Autorización</h2>
+                                <p class="muted">
+                                    Cómo se autoriza el servicio a registrar evidencias en ISBE. Ninguno de los dos métodos necesita las
+                                    credenciales ni los permisos del otro, y los dos ofrecen las mismas funciones.
+                                </p>
+                                <div id="method-picker"></div>
+                                <div id="service-panel" class="authorization-panel">
+                                    <h3>Service DID</h3>
+                                    <p class="muted">
+                                        El servicio firma en nombre de tu entidad como un <strong>Service DID</strong> suyo: una identidad propia que
+                                        tu entidad controla y puede revocar. Lo autoriza quien gestiona el DID de tu organización, con su clave, que
+                                        nunca entra en este servicio. Si ya existe, se descubre por la clave del servicio.
+                                    </p>
+                                    <div id="service-content"></div>
+                                </div>
+                                <div id="account-panel" class="authorization-panel" hidden>
+                                    <h3>Cuenta autorizada (ROLE)</h3>
+                                    <div id="account-content"></div>
+                                </div>
+                                <p id="service-error" class="form-error" role="alert" hidden></p>
+                                <div class="step-footer" data-next="paso-4"></div>
+                            </section>
+
+                            <section id="paso-4" class="wizard-step card" aria-labelledby="readiness-title" hidden>
+                                <p class="step-kicker">Paso 4 de 5</p>
+                                <h2 id="readiness-title">Saldo para las comisiones</h2>
+                                <div id="funding-content"></div>
+                                <p id="funding-error" class="form-error" role="alert" hidden></p>
+                                <div class="step-footer" data-next="paso-5"></div>
+                            </section>
+
+                            <section id="paso-5" class="wizard-step card" aria-labelledby="activation-title" hidden>
+                                <p class="step-kicker">Paso 5 de 5</p>
+                                <h2 id="activation-title">Listo para registrar</h2>
+                                <div id="activation-content"></div>
+                            </section>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>ISBE Stamp · Registro de evidencias</title>
+        <meta name="theme-color" content="#F9F3E7" />
+        <link rel="icon" type="image/svg+xml" href="/ui/brand/isotipo-rgb-pos.svg" />
+        <link rel="preload" href="/ui/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="stylesheet" href="/ui/styles.css" />
+        <script type="module" src="/ui/app.js"></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#content">Saltar al contenido</a>
+        <div id="login-screen" class="login-screen" hidden></div>
+
+        <div id="app" class="app" hidden>
+            <aside id="sidebar" class="sidebar" aria-label="Navegación principal"></aside>
+            <div class="sidebar-backdrop" aria-hidden="true"></div>
+            <div class="main">
+                <header id="topbar" class="topbar"></header>
+                <main id="content" class="content" tabindex="-1">
+                    <!-- Registrar documento -->
+                    <section id="view-register" class="view" aria-labelledby="register-title">
+                        <header class="page-header">
+                            <h1 id="register-title">Registrar documento</h1>
+                            <p class="page-lead">
+                                Deja constancia en la red ISBE de que este PDF existía, con este contenido exacto, en la fecha del bloque.
+                                El documento no sale de este servidor: a la red solo llega su huella.
+                            </p>
+                        </header>
+
+                        <div class="view-grid">
+                            <div class="view-main">
+                                <div id="identity-strip" class="identity-strip" aria-live="polite"></div>
+                                <div id="register-stage">
+                                    <label id="dropzone" class="dropzone" for="file">
+                                        <input id="file" type="file" accept="application/pdf,.pdf" />
+                                        <span class="dropzone-icon" id="dropzone-icon"></span>
+                                        <span class="dropzone-title">Arrastra un PDF o haz clic para elegirlo</span>
+                                        <span class="dropzone-hint">Se calcula su huella SHA-256 y se comprueba antes de registrar nada.</span>
+                                    </label>
+                                </div>
+                                <div id="register-panel" aria-live="polite"></div>
+                            </div>
+                            <aside class="view-aside" aria-label="Información">
+                                <section class="aside-card">
+                                    <h2 class="aside-title">Cómo funciona</h2>
+                                    <ol class="how-steps">
+                                        <li><strong>Huella.</strong> Se calcula el SHA-256 del PDF. El archivo no sale de este servidor.</li>
+                                        <li><strong>Registro.</strong> La huella se registra en la red ISBE en nombre de tu entidad, con la fecha del bloque.</li>
+                                        <li><strong>Sello.</strong> Se añade un sello con QR de verificación y se registra la copia sellada, enlazada al original.</li>
+                                    </ol>
+                                    <p class="hint">Si la firma del PDF no admite cambios (está certificado o bloqueado), solo se registra su huella para no invalidarla.</p>
+                                </section>
+                                <section class="aside-card">
+                                    <div class="aside-header">
+                                        <h2 class="aside-title">Recientes</h2>
+                                        <a class="aside-link" href="#/documentos">Ver todos</a>
+                                    </div>
+                                    <ul id="recent-list" class="recent-list"></ul>
+                                </section>
+                            </aside>
+                        </div>
+                    </section>
+
+                    <!-- Documentos registrados -->
+                    <section id="view-documents" class="view" aria-labelledby="documents-title" hidden>
+                        <header class="page-header page-header-row">
+                            <div>
+                                <h1 id="documents-title">Documentos registrados</h1>
+                                <p class="page-lead">Los documentos registrados desde este servicio. Se guardan solo aquí: ISBE no custodia los PDF.</p>
+                            </div>
+                            <button id="refresh" class="button button-ghost" type="button">Actualizar</button>
+                        </header>
+                        <p id="documents-error" class="form-error" role="alert" hidden></p>
+                        <div id="publication-notice" aria-live="polite"></div>
+                        <div id="documents-list"></div>
+                        <nav id="pager" class="pager" aria-label="Paginación" hidden>
+                            <button id="previous" class="button button-ghost button-small" type="button">Anteriores</button>
+                            <span id="page-info" class="muted small"></span>
+                            <button id="next" class="button button-ghost button-small" type="button">Siguientes</button>
+                        </nav>
+                    </section>
+
+                    <!-- Verificar evidencia -->
+                    <section id="view-verify" class="view" aria-labelledby="verify-title" hidden>
+                        <header class="page-header">
+                            <h1 id="verify-title">Verificar evidencia</h1>
+                            <p class="page-lead">
+                                Comprueba qué entidades han registrado un documento y cuándo. Se usa la huella SHA-256 de los bytes exactos del
+                                archivo: un PDF guardado de nuevo, aunque parezca igual, tiene otra huella.
+                            </p>
+                        </header>
+                        <div class="view-grid">
+                        <div class="view-main">
+                        <div class="tabs" role="tablist" aria-label="Qué verificar">
+                            <button id="verify-tab-file" class="tab is-active" type="button" role="tab" aria-selected="true" aria-controls="verify-file-panel">Archivo PDF</button>
+                            <button id="verify-tab-hash" class="tab" type="button" role="tab" aria-selected="false" aria-controls="verify-hash-panel">Huella SHA-256</button>
+                        </div>
+                        <div id="verify-file-panel" role="tabpanel" aria-labelledby="verify-tab-file">
+                            <label id="verify-dropzone" class="dropzone dropzone-compact" for="verify-file">
+                                <input id="verify-file" type="file" />
+                                <span class="dropzone-title">Arrastra el archivo a verificar o haz clic para elegirlo</span>
+                                <span class="dropzone-hint">No se guarda ni se registra nada: solo se calcula su huella.</span>
+                            </label>
+                        </div>
+                        <form id="verify-hash-panel" class="inline-form" role="tabpanel" aria-labelledby="verify-tab-hash" hidden>
+                            <label for="verify-hash">Huella SHA-256</label>
+                            <input id="verify-hash" type="text" autocomplete="off" spellcheck="false" placeholder="0x… (64 caracteres hexadecimales)" />
+                            <button class="button" type="submit">Verificar</button>
+                        </form>
+                        <div id="verify-result" aria-live="polite"></div>
+                        </div>
+                        <aside class="view-aside" aria-label="Cómo leer el resultado">
+                            <section class="aside-card">
+                                <h2 class="aside-title">Cómo leer el resultado</h2>
+                                <dl class="glossary">
+                                    <dt>Huella exacta</dt>
+                                    <dd>Se compara el SHA-256 de los bytes tal cual. Un PDF guardado de nuevo tiene otra huella aunque parezca igual.</dd>
+                                    <dt>Varias entidades</dt>
+                                    <dd>Cada entidad puede registrar el mismo documento por su cuenta. Cada registro es una evidencia independiente.</dd>
+                                    <dt>Copia sellada</dt>
+                                    <dd>Deriva de un original registrado por la misma entidad. Puedes verificar ambos.</dd>
+                                    <dt>Publicación</dt>
+                                    <dd>Que un PDF no esté publicado no afecta a su evidencia en la red.</dd>
+                                </dl>
+                            </section>
+                        </aside>
+                        </div>
+                    </section>
+                </main>
+            </div>
+        </div>
+
+        <dialog id="detail" class="drawer" aria-labelledby="detail-title">
+            <div class="drawer-header">
+                <h2 id="detail-title">Documento</h2>
+                <button id="detail-close" class="icon-button" type="button" aria-label="Cerrar"></button>
+            </div>
+            <div id="detail-body" class="drawer-body"></div>
+        </dialog>
+    </body>
+</html>

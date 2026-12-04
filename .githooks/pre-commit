@@ -1,0 +1,9 @@
+#!/bin/sh
+# Blocks a commit that contains a secret (rules in .gitleaks.toml). Enable once with:
+#   npm run hooks:install
+# Without gitleaks installed it only warns: CI scans every push and is the hard gate.
+if ! command -v gitleaks >/dev/null 2>&1; then
+    echo "pre-commit: gitleaks is not installed (brew install gitleaks): secret scan skipped, CI will run it." >&2
+    exit 0
+fi
+exec gitleaks git --pre-commit --staged --redact --no-banner --config .gitleaks.toml .

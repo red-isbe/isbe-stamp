@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>ISBE Stamp · Configuración</title>
+        <meta name="theme-color" content="#F9F3E7" />
+        <link rel="icon" type="image/svg+xml" href="/ui/brand/isotipo-rgb-pos.svg" />
+        <link rel="preload" href="/ui/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="stylesheet" href="/ui/styles.css" />
+        <script type="module" src="/ui/settings.js"></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#content">Saltar al contenido</a>
+        <div id="login-screen" class="login-screen" hidden></div>
+
+        <div id="app" class="app" hidden>
+            <aside id="sidebar" class="sidebar" aria-label="Navegación principal"></aside>
+            <div class="sidebar-backdrop" aria-hidden="true"></div>
+            <div class="main">
+                <header id="topbar" class="topbar"></header>
+                <main id="content" class="content content-settings" tabindex="-1">
+                    <header class="page-header">
+                        <h1>Configuración</h1>
+                        <p class="page-lead">Conexión con ISBE, autorización e identidad del servicio, saldo y opciones de los documentos.</p>
+                    </header>
+
+                    <div class="settings-layout">
+                        <nav class="subnav" id="subnav" aria-label="Secciones de configuración"></nav>
+
+                        <div class="settings-pane">
+                            <!-- Conexión ISBE -->
+                            <section id="group-conexion" class="settings-section" aria-labelledby="conexion-title" hidden>
+                                <header class="section-header">
+                                    <h2 id="conexion-title" tabindex="-1">Conexión ISBE</h2>
+                                    <p>La red y el registro de evidencias con los que trabaja este servicio.</p>
+                                </header>
+                                <div id="connector" class="connector" aria-live="polite"></div>
+                                <div class="panel">
+                                    <div class="panel-header">
+                                        <h3>Acceso a la red</h3>
+                                        <button id="edit-access" class="button button-ghost button-small" type="button">Editar</button>
+                                    </div>
+                                    <div id="access-view"></div>
+                                    <form id="access-form" class="panel-body stacked-form" hidden>
+                                        <label for="rpc-url">URL de acceso RPC</label>
+                                        <input id="rpc-url" name="rpcUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://…" />
+                                        <p class="hint">Déjala vacía para conservar la guardada. Nunca se muestra completa: puede incluir tu clave de acceso.</p>
+                                        <label for="contract-address">Dirección del registro de evidencias</label>
+                                        <input id="contract-address" name="contractAddress" type="text" autocomplete="off" spellcheck="false" placeholder="0x…" />
+                                        <label for="chain-id">Chain id esperado <span class="muted">(recomendado)</span></label>
+                                        <input id="chain-id" name="chainId" type="text" inputmode="numeric" autocomplete="off" placeholder="Se toma de la red" />
+                                        <p class="hint">Con él, el servicio rechaza cualquier otra red: evita mezclar PRE y PRO por error.</p>
+                                        <p id="access-locked" class="hint" hidden>Los valores fijados en el archivo <code>.env</code> no se pueden cambiar desde aquí.</p>
+                                        <div class="actions">
+                                            <button class="button" type="submit">Comprobar y guardar</button>
+                                            <button id="cancel-access" class="button button-ghost" type="button">Cancelar</button>
+                                        </div>
+                                    </form>
+                                    <p id="access-error" class="form-error panel-body" role="alert" hidden></p>
+                                </div>
+                                <div class="panel">
+                                    <div class="panel-header">
+                                        <h3>Comprobaciones</h3>
+                                        <span id="checks-summary" class="muted small"></span>
+                                    </div>
+                                    <ul id="check-list" class="check-list panel-body"></ul>
+                                </div>
+                            </section>
+
+                            <!-- Identidad y firma -->
+                            <section id="group-identidad" class="settings-section" aria-labelledby="identidad-title" hidden>
+                                <header class="section-header">
+                                    <h2 id="identidad-title" tabindex="-1">Identidad y firma</h2>
+                                    <p>
+                                        Cómo se autoriza el servicio a registrar evidencias y a quién se atribuyen: al DID de tu entidad, mediante
+                                        un Service DID, o a la cuenta firmante del servicio, con un permiso concedido a esa cuenta.
+                                    </p>
+                                </header>
+                                <div class="panel">
+                                    <div class="panel-header"><h3>Método de autorización</h3></div>
+                                    <div id="method-view"></div>
+                                    <div id="method-panel" class="panel-body"></div>
+                                    <p id="method-error" class="form-error panel-body" role="alert" hidden></p>
+                                </div>
+                                <div id="entity-panel" class="panel">
+                                    <div class="panel-header"><h3>Entidad</h3></div>
+                                    <div id="entity-view"></div>
+                                </div>
+                                <div class="panel">
+                                    <div class="panel-header"><h3>Clave del servicio</h3></div>
+                                    <div id="key-view"></div>
+                                </div>
+                            </section>
+
+                            <!-- Saldo y permisos -->
+                            <section id="group-saldo" class="settings-section" aria-labelledby="saldo-title" hidden>
+                                <header class="section-header">
+                                    <h2 id="saldo-title" tabindex="-1">Saldo y permisos</h2>
+                                    <p>Cada documento se registra con transacciones que pagan una pequeña comisión. Puedes añadir saldo en cualquier momento.</p>
+                                </header>
+                                <div id="balance-view" class="balance-card"></div>
+                                <div id="funding-panel" class="panel" hidden></div>
+                                <p id="funding-error" class="form-error" role="alert" hidden></p>
+                                <div class="panel">
+                                    <div class="panel-header"><h3>Permiso de registro</h3></div>
+                                    <div id="permission-view"></div>
+                                </div>
+                            </section>
+
+                            <!-- Sello y publicación -->
+                            <section id="group-documentos" class="settings-section" aria-labelledby="documentos-title" hidden>
+                                <header class="section-header">
+                                    <h2 id="documentos-title" tabindex="-1">Sello y publicación</h2>
+                                    <p>Cómo se ve el sello en los PDF y qué documentos se ofrecen públicamente.</p>
+                                </header>
+
+                                <div class="panel">
+                                    <div class="panel-header"><h3>Sello visual</h3></div>
+                                    <div class="panel-body">
+                                        <div class="stamp-layout">
+                                            <div>
+                                                <p class="hint">Se aplica al siguiente documento. El sello nunca tapa el contenido: si la posición está ocupada, se mueve a la zona libre más cercana.</p>
+                                                <h4>Posición</h4>
+                                                <fieldset id="position-picker" class="position-picker">
+                                                    <legend class="sr-only">Posición del sello en la página</legend>
+                                                </fieldset>
+                                                <p id="position-locked" class="hint" hidden>Fijada en el archivo <code>.env</code> (<code>STAMP_POSITION</code>).</p>
+                                                <div class="actions">
+                                                    <button id="save-position" class="button" type="button">Guardar posición</button>
+                                                    <button id="preview" class="button button-ghost" type="button">Vista previa</button>
+                                                </div>
+                                                <p id="position-status" class="form-success" role="status" hidden></p>
+                                                <h4>Logotipo</h4>
+                                                <div id="logo-current"></div>
+                                                <p id="logo-locked" class="hint" hidden>Fijado en el archivo <code>.env</code> (<code>STAMP_LOGO_FILE</code>).</p>
+                                                <div id="logo-controls" class="actions">
+                                                    <label class="button button-ghost file-button" for="logo-file">Subir logotipo<input id="logo-file" type="file" accept="image/png,image/jpeg" /></label>
+                                                    <button id="remove-logo" class="button button-ghost" type="button">Quitar</button>
+                                                    <span class="hint">PNG o JPEG, máx. 512 KB</span>
+                                                </div>
+                                                <p id="stamp-error" class="form-error" role="alert" hidden></p>
+                                            </div>
+                                            <div class="stamp-text">
+                                                <h4>Texto del sello</h4>
+                                                <blockquote id="certifying-text" class="fixed-text"></blockquote>
+                                                <div id="verification-details"></div>
+                                            </div>
+                                        </div>
+                                        <div id="preview-area" hidden>
+                                            <h4>Vista previa</h4>
+                                            <p class="hint">Documento de ejemplo con valores ficticios. No se registra nada.</p>
+                                            <iframe id="preview-frame" class="preview-frame" title="Vista previa del sello"></iframe>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="panel">
+                                    <div class="panel-header">
+                                        <h3>Documentos publicados</h3>
+                                        <button id="refresh-publications" class="button button-ghost button-small" type="button">Actualizar</button>
+                                    </div>
+                                    <div class="panel-body">
+                                        <p class="hint">
+                                            Desactivado por defecto. Publica un archivo desde Documentos registrados; despublicarlo es inmediato y no
+                                            afecta a su evidencia en la red.
+                                        </p>
+                                        <div id="publication-content"></div>
+                                        <p id="publication-error" class="form-error" role="alert" hidden></p>
+                                    </div>
+                                </div>
+
+                                <div class="panel">
+                                    <div class="panel-header">
+                                        <h3>Dirección pública</h3>
+                                        <button id="refresh-identity" class="button button-ghost button-small" type="button">Consultar la red</button>
+                                    </div>
+                                    <div class="panel-body">
+                                        <p class="hint">
+                                            Quien verifica una evidencia busca en la red el Service DID que la registró, y ese Service DID le
+                                            dice a qué dirección acudir. Hasta que la declare, nadie de fuera puede llegar a este servicio.
+                                        </p>
+                                        <form id="public-url-form" class="stacked-form">
+                                            <label for="public-url">URL pública del servicio</label>
+                                            <input id="public-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://evidencias.tu-entidad.es" />
+                                            <p class="hint">
+                                                La dirección HTTPS por la que se llega a este servicio desde Internet: normalmente tu proxy inverso
+                                                con certificado, que reenvía al puerto público. No es la dirección de esta página de configuración.
+                                            </p>
+                                            <p id="public-url-locked" class="hint" hidden>Fijada en el archivo <code>.env</code> (<code>PUBLIC_BASE_URL</code>).</p>
+                                            <div class="actions"><button id="save-public-url" class="button" type="submit">Guardar</button></div>
+                                        </form>
+                                        <ul id="public-url-steps" class="check-list" aria-live="polite"></ul>
+                                        <div id="declaration-content"></div>
+                                        <p id="public-url-error" class="form-error" role="alert" hidden></p>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- Opciones avanzadas -->
+                            <section id="group-avanzado" class="settings-section" aria-labelledby="avanzado-title" hidden>
+                                <header class="section-header">
+                                    <h2 id="avanzado-title" tabindex="-1">Opciones avanzadas</h2>
+                                    <p>Detalles técnicos que normalmente no hace falta tocar.</p>
+                                </header>
+                                <div class="panel">
+                                    <div class="panel-header"><h3>Documento del Service DID</h3></div>
+                                    <div class="panel-body">
+                                        <p class="hint">
+                                            Lo que la red guarda para el Service DID de este servicio. La dirección pública va en el servicio
+                                            <code>ISBEEvidenceRegistry</code>; se cambia desde «Sello y publicación».
+                                        </p>
+                                        <div id="identity-content"><p class="muted">Consultando la red…</p></div>
+                                    </div>
+                                </div>
+                                <div class="panel">
+                                    <div class="panel-header"><h3>Instalación</h3></div>
+                                    <div id="environment-view"></div>
+                                    <div class="panel-footer">
+                                        <a class="button button-ghost button-small" href="/setup">Abrir el asistente de configuración</a>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </body>
+</html>

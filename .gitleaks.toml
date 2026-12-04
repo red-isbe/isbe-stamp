@@ -1,0 +1,27 @@
+# Secret scanning for this repo: gitleaks' default rules plus the secrets this instance
+# actually handles, which the defaults miss (checked with fake samples).
+#   pre-commit: .githooks/pre-commit (enable with `npm run hooks:install`)
+#   CI:         .github/workflows/secrets.yml (full history on every push)
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "ethereum-private-key"
+description = "secp256k1 private key (32 bytes of hex) assigned to a key-like name: ACCOUNT_PRIVATE_KEY, privateKey, pk..."
+regex = '''(?i)(?:private[_-]?key|priv[_-]?key|signing[_-]?key|secret[_-]?key|\bpk)\w*["']?\s*[:=]\s*["']?(?:0x)?([0-9a-f]{64})\b'''
+secretGroup = 1
+entropy = 3
+keywords = ["key", "pk"]
+
+[[rules]]
+id = "encrypted-json-keystore"
+description = "Encrypted JSON keystore (Web3 secret storage): Stamp's signing key, only as safe as its password"
+regex = '''"ciphertext"\s*:\s*"([0-9a-f]{32,})"'''
+secretGroup = 1
+keywords = ["ciphertext"]
+
+[[rules]]
+id = "local-secrets-file"
+description = "Any file under local-secrets/: Docker secrets (keystore, passwords, operator token), never committed"
+path = '''(^|/)local-secrets/'''

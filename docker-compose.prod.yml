@@ -1,0 +1,23 @@
+# Production hardening, on top of docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+services:
+  stamp:
+    ports: !override
+      # Operator page and API: this host only. Reach it through the internal network or a tunnel.
+      # Host ports come from the environment file, so PRE and PRO can run side by side (docs/pre-pro.md).
+      - '127.0.0.1:${OPERATOR_HTTP_PORT:-8080}:8080'
+      # Public endpoint: plain HTTP, so only the TLS reverse proxy on this host may reach it.
+      - '127.0.0.1:${PUBLIC_HTTP_PORT:-8081}:8081'
+    # Stamp writes only to /data (volume); everything else is immutable.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '5'

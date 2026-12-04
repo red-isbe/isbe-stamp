@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/red-isbe/isbe-stamp/security/advisories/new
+    about: Report it privately, never in a public issue (SECURITY.md).
+  - name: ISBE network, portal or verification portal
+    url: https://redisbe.com
+    about: Problems with the ISBE network or its portals go to ISBE support, not to this repository.

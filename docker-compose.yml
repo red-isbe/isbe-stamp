@@ -1,0 +1,79 @@
+name: isbe-stamp
+
+# ISBE Stamp. Installation guide: docs/installation.md
+#   docker compose up -d                # then open http://localhost:8080/setup
+# Stamp creates its key and the operator access token in local-secrets/ on the first
+# start, and the setup assistant asks for everything else. Settings in .env are optional:
+# they fix a value the assistant then cannot change. Unset ones reach Stamp empty,
+# which it treats as "not set".
+services:
+  # Gives the Stamp user the secrets folder, on Linux too, where Docker creates a missing
+  # bind-mount folder as root. Runs before every start; it never reads or changes a file.
+  prepare-secrets:
+    build: .
+    image: isbe-stamp:local
+    # Always built on `up` (cached, seconds): never a stale image left by an older version.
+    pull_policy: build
+    user: root
+    network_mode: none
+    entrypoint: ['sh', '-c', 'mkdir -p /secrets && chown 1000:1000 /secrets && chmod 700 /secrets']
+    volumes:
+      - ${SECRETS_DIR:-./local-secrets}:/secrets
+
+  stamp:
+    build: .
+    image: isbe-stamp:local
+    pull_policy: build
+    depends_on:
+      prepare-secrets:
+        condition: service_completed_successfully
+    ports:
+      # Operator page, setup assistant and API: reachable only from this machine. Never publish it to the internet.
+      - '127.0.0.1:${OPERATOR_HTTP_PORT:-8080}:8080'
+      # Public evidence endpoint (declared in the DID document).
+      - '${PUBLIC_HTTP_PORT:-8081}:8081'
+    environment:
+      # Optional: the setup assistant asks for the RPC URL. Set here, it cannot be changed there.
+      RPC_URL: ${RPC_URL:-}
+      # Optional: ISBE PRE (11073) or PRO (33073). With it, Stamp refuses any other network.
+      CHAIN_ID: ${CHAIN_ID:-}
+      # Optional override: Stamp finds its Service DID by its key and remembers it in
+      # the data volume (service-did.json). Set it only when Stamp asks for it.
+      SERVICE_DID: ${SERVICE_DID:-}
+      # Optional: service-did or role. Usually chosen in the setup assistant (step 3).
+      REGISTRATION_MODE: ${REGISTRATION_MODE:-}
+      # Files, never values: an env var is visible to `docker inspect` and to every process.
+      # Created on the first start when missing; never replaced.
+      OPERATOR_TOKEN_FILE: /secrets/operator.token
+      KEYSTORE_PATH: /secrets/stamp.keystore.json
+      KEYSTORE_PASSWORD_FILE: /secrets/keystore.password
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      STAMP_POSITION: ${STAMP_POSITION:-}
+      STAMP_LOGO_FILE: ${STAMP_LOGO_FILE:-}
+      EXPLORER_TX_URL: ${EXPLORER_TX_URL:-}
+      # Optional: usually entered in the settings page (/settings), which then cannot change it.
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+    volumes:
+      - evidence-data:/data
+      # Stamp key and operator access token. Keep this folder private and in your backups.
+      - ${SECRETS_DIR:-./local-secrets}:/secrets
+      # Optional logo for the stamp (STAMP_LOGO_FILE=/branding/<file>).
+      - ./branding:/branding:ro
+    restart: unless-stopped
+
+  # Manual installation only (docs/advanced-installation.md): `docker compose run --rm setup`
+  # creates the key and the token and prints them. Stamp does the same by itself.
+  setup:
+    profiles: [setup]
+    build: .
+    image: isbe-stamp:local
+    pull_policy: build
+    # Root only to create local-secrets/ on the host; the files are handed to the Stamp user.
+    user: root
+    network_mode: none
+    entrypoint: ['node', 'scripts/setup.mjs', '/secrets']
+    volumes:
+      - ${SECRETS_DIR:-./local-secrets}:/secrets
+
+volumes:
+  evidence-data:

@@ -1,0 +1,62 @@
+{
+  "name": "@red-isbe/isbe-stamp",
+  "version": "0.1.0",
+  "description": "ISBE Stamp: client-side service for the ISBE evidence registry (proof of existence): hashes PDFs, registers them on-chain and keeps the local record.",
+  "private": true,
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/red-isbe/isbe-stamp.git"
+  },
+  "homepage": "https://github.com/red-isbe/isbe-stamp#readme",
+  "bugs": {
+    "url": "https://github.com/red-isbe/isbe-stamp/issues"
+  },
+  "keywords": [
+    "isbe",
+    "red-isbe",
+    "alastria",
+    "proof-of-existence",
+    "evidence-registry",
+    "registro-de-evidencia",
+    "pdf",
+    "sha-256",
+    "blockchain",
+    "did",
+    "did-isbe",
+    "besu",
+    "qbft",
+    "docker"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "hooks:install": "git config core.hooksPath .githooks",
+    "secrets:scan": "gitleaks git --redact --config .gitleaks.toml ."
+  },
+  "dependencies": {
+    "@cantoo/pdf-lib": "^2.11.1",
+    "ethers": "^6.17.0",
+    "fastify": "^5.12.8",
+    "qrcode": "^1.5.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/qrcode": "^1.5.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "ethers": {
+      "ws": "^8.23.1"
+    }
+  }
+}

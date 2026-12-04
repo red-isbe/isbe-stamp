@@ -1,0 +1,24 @@
+node_modules/
+dist/
+coverage/
+data/
+.env
+.env.*
+!.env.example
+*.keystore.json
+local-secrets/
+local-secrets-*/
+deploy/*.env
+.DS_Store
+
+# Developer notes kept out of the public repository (local network, test accounts)
+local-notes/
+
+# Stamp secrets outside local-secrets*/ (never commit them)
+keystore.password
+operator.token
+*.pem
+*.key
+
+# Release archives built locally (scripts/package-release.sh)
+dist-release/
